@@ -1,0 +1,103 @@
+---
+import AppCard from './AppCard.astro';
+import type { CategoryGroup } from '../lib/pangolin';
+
+interface Props {
+	group: CategoryGroup;
+}
+
+const { group } = Astro.props;
+const resourceCount = group.resources.length;
+
+// Convert hex color to rgba for styling utilities
+function hexToRgba(hex: string, alpha: number) {
+	const r = parseInt(hex.slice(1, 3), 16);
+	const g = parseInt(hex.slice(3, 5), 16);
+	const b = parseInt(hex.slice(5, 7), 16);
+	return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+---
+
+<section class="category-section" id={`category-${group.name.toLowerCase().replace(/\s+/g, '-')}`}>
+	<!-- Minimal Category Header -->
+	<div class="category-header" id={`header-${group.name.toLowerCase().replace(/\s+/g, '-')}`}>
+		<div class="header-main">
+			<span class="header-indicator" style={`background-color: ${group.color};`}></span>
+			<h2 class="category-title" style={`color: ${group.color};`}>
+				{group.name}
+			</h2>
+			<span class="count-badge" style={`background-color: ${hexToRgba(group.color, 0.08)}; color: ${group.color};`}>
+				{resourceCount}
+			</span>
+		</div>
+	</div>
+
+	<!-- Cards Grid -->
+	<div class="cards-grid" id={`grid-${group.name.toLowerCase().replace(/\s+/g, '-')}`}>
+		{group.resources.map(resource => (
+			<AppCard 
+				resource={resource} 
+				accentColor={group.color} 
+			/>
+		))}
+	</div>
+</section>
+
+<style>
+	.category-section {
+		margin-bottom: 1.5rem;
+	}
+
+	.category-section:last-child {
+		margin-bottom: 1rem;
+	}
+
+	/* Minimal Category Header */
+	.category-header {
+		display: flex;
+		align-items: center;
+		padding: 0.35rem 0.5rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.header-main {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.header-indicator {
+		width: 3px;
+		height: 12px;
+		border-radius: var(--border-radius-pill);
+		display: inline-block;
+	}
+
+	.category-title {
+		font-size: 0.95rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.count-badge {
+		font-size: 0.65rem;
+		font-weight: 600;
+		padding: 0.05rem 0.35rem;
+		border-radius: 4px;
+	}
+
+	/* Compact CSS Grid */
+	.cards-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+		gap: 0.6rem;
+	}
+
+	@media (max-width: 640px) {
+		.cards-grid {
+			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+			gap: 0.5rem;
+		}
+	}
+</style>

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Router Admin",
+    "url": "http://192.168.1.1",
+    "category": "Network & Security",
+    "categoryColor": "#10b981",
+    "icon": "mdi:router-wireless"
+  },
+  {
+    "name": "GitHub",
+    "url": "https://github.com",
+    "category": "External Tools",
+    "categoryColor": "#8b5cf6",
+    "icon": "simple-icons:github"
+  }
+]

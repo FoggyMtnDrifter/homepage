@@ -1,0 +1,180 @@
+---
+import { resolveAppIcon } from '../lib/icons';
+import type { PangolinResource } from '../lib/pangolin';
+
+interface Props {
+	resource: PangolinResource;
+	accentColor: string;
+}
+
+const { resource, accentColor } = Astro.props;
+
+// Resolve URL
+const appUrl = resource.fullDomain 
+	? (resource.ssl ? 'https://' : 'http://') + resource.fullDomain 
+	: '#';
+
+// Resolve Icon
+const iconIdentifier = resource.customIcon || await resolveAppIcon(resource.name);
+
+let iconUrl = null;
+if (iconIdentifier) {
+	if (iconIdentifier.startsWith('simple-icons:')) {
+		const slug = iconIdentifier.split(':')[1];
+		iconUrl = `https://cdn.simpleicons.org/${slug}`;
+	} else {
+		iconUrl = `https://api.iconify.design/${iconIdentifier.replace(':', '/')}.svg?color=${encodeURIComponent(accentColor)}`;
+	}
+}
+
+// Determine Health Status details
+const health = resource.health || 'unknown';
+const healthColor = health === 'healthy' 
+	? '#10b981' 
+	: health === 'unhealthy' 
+		? '#ef4444' 
+		: '#9ca3af';
+
+// Convert hex accent color to rgba with opacity for fallback backgrounds
+function hexToRgba(hex: string, alpha: number) {
+	const r = parseInt(hex.slice(1, 3), 16);
+	const g = parseInt(hex.slice(3, 5), 16);
+	const b = parseInt(hex.slice(5, 7), 16);
+	return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+const accentBorder = hexToRgba(accentColor, 0.25);
+---
+
+<a 
+	href={appUrl} 
+	target="_blank" 
+	rel="noopener noreferrer" 
+	class="app-card glass-panel" 
+	id={`card-${resource.niceId}`}
+	style={`--accent-border-hover: ${accentBorder}; --accent-color: ${accentColor};`}
+>
+	<!-- App Icon Area with Status Dot Badge -->
+	<div class="icon-container">
+		{iconUrl && (
+			<img 
+				src={iconUrl} 
+				alt={`${resource.name} Icon`} 
+				class="app-icon" 
+				loading="lazy" 
+				id={`icon-${resource.niceId}`}
+				onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+			/>
+		)}
+		<div 
+			class="fallback-icon" 
+			style={`display: ${iconUrl ? 'none' : 'flex'}; background-color: ${hexToRgba(accentColor, 0.1)}; border-color: ${hexToRgba(accentColor, 0.2)}; color: ${accentColor};`}
+		>
+			{resource.name.charAt(0).toUpperCase()}
+		</div>
+		<!-- Overlay Status Indicator Dot -->
+		<span 
+			class="status-dot" 
+			style={`background-color: ${healthColor};`}
+			title={health === 'healthy' ? 'Online' : health === 'unhealthy' ? 'Offline' : 'Unknown'}
+		></span>
+	</div>
+
+	<!-- App Details -->
+	<div class="card-details">
+		<h3 class="app-name">{resource.name}</h3>
+	</div>
+</a>
+
+<style>
+	.app-card {
+		display: flex;
+		align-items: center;
+		position: relative;
+		padding: 0.65rem 0.85rem;
+		min-height: 56px;
+		text-align: left;
+		cursor: pointer;
+		overflow: hidden;
+		transition: var(--transition-smooth);
+		text-decoration: none;
+		gap: 0.75rem;
+		border-radius: var(--border-radius-card);
+		border: 1px solid transparent;
+	}
+
+	/* Flat Color Highlight Hover Effect - No Borders */
+	.app-card:hover {
+		background: var(--glass-bg-hover);
+	}
+
+	/* Icon Area with overlaid status badge */
+	.icon-container {
+		width: 32px;
+		height: 32px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: relative;
+		flex-shrink: 0;
+	}
+
+	.app-icon {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		filter: grayscale(100%) opacity(0.7);
+		transition: var(--transition-smooth);
+	}
+
+	.app-card:hover .app-icon {
+		filter: grayscale(0%) opacity(1);
+	}
+
+	.fallback-icon {
+		width: 28px;
+		height: 28px;
+		border-radius: 6px;
+		border: 1px solid;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-family: var(--font-display);
+		font-weight: 700;
+		font-size: 0.85rem;
+		flex-shrink: 0;
+	}
+
+	.status-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		position: absolute;
+		bottom: -2px;
+		right: -2px;
+		border: 2px solid var(--bg-dark);
+		box-sizing: content-box;
+	}
+
+	/* Text Details */
+	.card-details {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		flex-grow: 1;
+	}
+
+	.app-name {
+		font-size: 0.9rem;
+		font-weight: 550;
+		color: var(--text-primary);
+		transition: var(--transition-smooth);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.app-card:hover .app-name {
+		color: var(--accent-color);
+	}
+</style>
